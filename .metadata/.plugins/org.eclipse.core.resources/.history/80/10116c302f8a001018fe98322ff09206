@@ -1,0 +1,25 @@
+package com.woo.app.domain.board.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import com.woo.app.domain.board.dto.PostResponseDTO;
+import com.woo.app.domain.board.entity.PostEntity;
+public interface PostRepository extends JpaRepository<PostEntity, Long> {
+	
+	Optional<PostEntity> findByAuthor(String author); //작성자 조회
+	
+	@Query("SELECT "
+			+ "id "
+			+ ",title "
+			+ ",content "
+			+ ",author "
+			+ ",DATE_FORMAT(createdAt, '%Y-%m-%d') AS createdAt "
+			+ "FROM board_posts")
+    List<PostResponseDTO> findPsot();
+
+
+}

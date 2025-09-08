@@ -1,0 +1,5 @@
+package com.woo.app.api;
+
+public class JwtController {
+
+}

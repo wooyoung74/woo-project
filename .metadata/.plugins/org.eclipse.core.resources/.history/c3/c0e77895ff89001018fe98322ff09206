@@ -1,0 +1,31 @@
+package com.woo.app.domain.board.service;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.woo.app.domain.board.dto.BoardPostDTO;
+import com.woo.app.domain.board.entity.PostEntity;
+import com.woo.app.domain.board.repository.PostRepository;
+
+
+
+
+@Service
+public class PostService {
+
+	private final PostRepository postRepository;
+	
+	public PostService(PostRepository postRepository) {
+	    this.postRepository = postRepository;
+	}
+	
+	@Transactional
+	public Long savePost(BoardPostDTO boardPostDTO) {
+		PostEntity entity = PostEntity.builder()
+                .title(boardPostDTO.getTitle())
+                .content(boardPostDTO.getContent())
+                .author(boardPostDTO.getAuthor())
+                .build();
+		return postRepository.save(entity).getId();
+	}
+}

@@ -1,0 +1,5 @@
+package com.woo.app.domain.user.service;
+
+public class UserService {
+
+}

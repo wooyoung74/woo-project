@@ -1,0 +1,8 @@
+package com.woo.app.domain.jwt.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import com.woo.app.domain.jwt.entity.RefreshEntity;
+
+public interface RefreshRepository extends JpaRepository<RefreshEntity, Long>{
+
+}

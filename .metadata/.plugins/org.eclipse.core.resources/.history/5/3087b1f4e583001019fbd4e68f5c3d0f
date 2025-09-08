@@ -1,0 +1,5 @@
+package com.woo.app.domain.jwt.repository;
+
+public interface RefreshRepository {
+
+}

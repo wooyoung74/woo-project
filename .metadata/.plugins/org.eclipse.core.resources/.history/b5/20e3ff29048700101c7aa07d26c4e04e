@@ -1,0 +1,6 @@
+package com.woo.app.domain.user.entity;
+
+
+public class UserEntity {
+
+}

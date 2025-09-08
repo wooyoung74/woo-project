@@ -1,0 +1,11 @@
+package com.woo.app.domain.user.repository;
+
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.woo.app.domain.user.entity.UserEntity;
+
+public interface UserRepository extends JpaRepository<UserEntity, Long> {
+	
+	Boolean existsByUsername(String username); //usernaem 존재여부 existsBy boolean 리턴
+}

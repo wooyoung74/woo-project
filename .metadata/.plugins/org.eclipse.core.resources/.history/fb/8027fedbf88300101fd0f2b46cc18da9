@@ -1,0 +1,5 @@
+package com.woo.app.domain.user.dto;
+
+public class CustomOAuth2User {
+
+}

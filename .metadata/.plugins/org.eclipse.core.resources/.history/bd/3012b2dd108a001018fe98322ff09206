@@ -1,0 +1,19 @@
+package com.woo.app.api;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.woo.app.domain.board.service.PostService;
+
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/post")
+public class BoardPostController {
+
+	private final PostService postService;
+	
+	
+	
+}

@@ -1,0 +1,57 @@
+package com.woo.app.domain.board.service;
+
+import java.util.List;
+
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.woo.app.domain.board.dto.PostReqeustDTO;
+import com.woo.app.domain.board.dto.PostResponseDTO;
+import com.woo.app.domain.board.entity.PostEntity;
+import com.woo.app.domain.board.repository.PostRepository;
+import com.woo.app.domain.user.entity.UserEntity;
+
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Service
+public class PostService {
+
+	private final PostRepository postRepository;
+
+	//게시판 등록
+	@Transactional
+	public Long savePost(String id, PostReqeustDTO boardPostDTO) {
+		PostEntity entity = PostEntity.builder()
+                .title(boardPostDTO.getTitle())
+                .content(boardPostDTO.getContent())
+                .author(boardPostDTO.getAuthor())
+                .createid(id)
+                .updateid(id)
+                .build();
+		return postRepository.save(entity).getId();
+	}
+	
+	//게시판 전체 조회
+	@Transactional(readOnly = true) 
+	public List<PostEntity> postFindAll(){
+		return postRepository.findAll();
+	}
+	
+	//게시판 수정하기
+	@Transactional
+	public Long updatePost(String id, PostReqeustDTO dto) {
+		
+		// 본인만 수정 가능 검증
+        PostEntity entity = postRepository.findByCreateid(id)
+				.orElseThrow(()->new IllegalArgumentException("본인이 작성한 글만 수정가능 합니다."));
+        
+        entity.setTitle(dto.getTitle());
+        entity.setContent(dto.getContent());
+		
+		return postRepository.save(entity).getId();
+	}
+}
