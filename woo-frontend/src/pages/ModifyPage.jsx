@@ -8,7 +8,9 @@ import {
   Stack,
   Typography,
   CircularProgress,
-  Alert
+  Alert,
+  useMediaQuery,
+  useTheme
 } from '@mui/material';
 
 import ReactQuill from 'react-quill-new';
@@ -26,6 +28,9 @@ const ModifyPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
   useEffect(() => {
     const fetchPost = async () => {
       try {
@@ -37,7 +42,9 @@ const ModifyPage = () => {
             'Content-Type': 'application/json'
           }
         });
+
         if (!res.ok) throw new Error('데이터를 불러오는 데 실패했습니다.');
+
         const data = await res.json();
         setTitle(data.title);
         setContent(data.content);
@@ -48,6 +55,7 @@ const ModifyPage = () => {
         setLoading(false);
       }
     };
+
     fetchPost();
   }, [id]);
 
@@ -65,7 +73,9 @@ const ModifyPage = () => {
         },
         body: JSON.stringify({ title, content, author })
       });
+
       if (!res.ok) throw new Error('수정 실패');
+
       navigate(`/detailpage/${id}`);
     } catch {
       setError('수정 처리 중 오류가 발생했습니다.');
@@ -94,54 +104,107 @@ const ModifyPage = () => {
   }
 
   return (
-    <Box display="flex" justifyContent="center" mt={4}>
-      <Paper elevation={3} sx={{ p: 4, maxWidth: 800, margin: '40px auto' }}>
-        <Typography variant="h5" gutterBottom>
+    <Box
+      sx={{
+        px: isMobile ? 2 : 4,
+        py: isMobile ? 3 : 5,
+        maxWidth: '100%',
+        overflowX: 'hidden',
+        boxSizing: 'border-box'
+      }}
+    >
+      <Paper
+        elevation={3}
+        sx={{
+          p: isMobile ? 2 : 4,
+          maxWidth: 800,
+          width: '100%',
+          mx: 'auto',
+          boxSizing: 'border-box'
+        }}
+      >
+        <Typography variant={isMobile ? 'h6' : 'h5'} gutterBottom fontWeight="bold">
           게시글 수정
         </Typography>
+
         <form onSubmit={handleUpdate}>
-        <Stack spacing={2}>
+          <Stack spacing={2}>
             <TextField
-            label="제목"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            fullWidth
-            required
+              label="제목"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              fullWidth
+              required
             />
-            <Typography variant="subtitle1" sx={{ mt: 2 }}>
-            내용
-            </Typography>
-            <ReactQuill
-            theme="snow"
-            value={content}
-            onChange={setContent}
-            modules={{
-                toolbar: [
-                [{ header: [1, 2, false] }],
-                ['bold', 'italic', 'underline'],
-                [{ list: 'ordered' }, { list: 'bullet' }],
-                ['link', 'image']
-                ]
-            }}
-            formats={[
-                'header', 'bold', 'italic', 'underline',
-                'list', 'bullet',
-                'link', 'image'
-            ]}
-            style={{ height: '300px', marginBottom: '50px' }}
-            />
-            {error && (
-            <Alert severity="error">{error}</Alert>
-            )}
-            <Box display="flex" justifyContent="flex-end" gap={2}>
-            <Button variant="outlined" onClick={() => navigate(-1)}>
-                취소
-            </Button>
-            <Button type="submit" variant="contained" color="primary">
-                수정하기
-            </Button>
+
+            {/* 에디터 영역 */}
+            <Box sx={{ mt: 2 }}>
+              <Typography variant="subtitle1" gutterBottom>
+                내용
+              </Typography>
+
+              <Box
+                sx={{
+                  borderRadius: 1,
+                  overflow: 'hidden',
+                  '& .ql-editor': {
+                    minHeight: '250px'
+                  }
+                }}
+              >
+                <ReactQuill
+                  theme="snow"
+                  value={content}
+                  onChange={setContent}
+                  modules={{
+                    toolbar: [
+                      [{ header: [1, 2, false] }],
+                      ['bold', 'italic', 'underline'],
+                      [{ list: 'ordered' }, { list: 'bullet' }],
+                      ['link', 'image']
+                    ]
+                  }}
+                  formats={[
+                    'header', 'bold', 'italic', 'underline',
+                    'list', 'bullet', 'link', 'image'
+                  ]}
+                  style={{
+                    width: '100%'
+                  }}
+                />
+              </Box>
             </Box>
-        </Stack>
+
+            {/* 오류 메시지 */}
+            {error && (
+              <Alert severity="error">{error}</Alert>
+            )}
+
+            {/* 버튼 영역 */}
+            <Box
+              display="flex"
+              flexDirection={isMobile ? 'column' : 'row'}
+              justifyContent="flex-end"
+              gap={2}
+              mt={4}
+            >
+              <Button
+                variant="outlined"
+                onClick={() => navigate(-1)}
+                fullWidth={isMobile}
+              >
+                취소
+              </Button>
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                fullWidth={isMobile}
+              >
+                수정하기
+              </Button>
+            </Box>
+          </Stack>
         </form>
       </Paper>
     </Box>

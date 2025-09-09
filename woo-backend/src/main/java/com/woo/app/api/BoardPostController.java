@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.woo.app.domain.board.dto.CategoryView;
 import com.woo.app.domain.board.dto.PostDto;
 import com.woo.app.domain.board.dto.PostReqeustDTO;
 import com.woo.app.domain.board.service.PostService;
@@ -32,9 +33,15 @@ public class BoardPostController {
 		return new ResponseEntity<>(postService.savePost(dto),HttpStatus.CREATED);
 	}
 	
-	@GetMapping("/findall")
-	public ResponseEntity<List<PostDto>> findAll(){
-		List<PostDto> posts = postService.postFindAll();
+	@GetMapping("/findall/{categories}")
+	public ResponseEntity<List<PostDto>> findAll(@PathVariable(value="categories") String categories){
+		List<PostDto> posts = postService.postFindAll(categories);
+		return ResponseEntity.ok(posts);
+	}
+	
+	@GetMapping("/findaMainall")
+	public ResponseEntity<List<PostDto>> findMainAll(){
+		List<PostDto> posts = postService.postFindMainAll();
 		return ResponseEntity.ok(posts);
 	}
 	
@@ -54,4 +61,10 @@ public class BoardPostController {
 	    Long updatedId = postService.updatePost(id, dto);
 	    return ResponseEntity.ok(updatedId);
 	}
+	
+	@GetMapping("/categori")
+    public ResponseEntity<List<CategoryView>> getAllCategories() {
+        List<CategoryView> categories = postService.getAllCategories();
+        return ResponseEntity.ok(categories);
+    }
 }

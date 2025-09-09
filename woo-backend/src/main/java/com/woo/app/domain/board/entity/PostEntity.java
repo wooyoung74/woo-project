@@ -42,10 +42,13 @@ public class PostEntity {
 	@Column(name = "author", nullable = false)
     private String author;
 	
+	@Column(name = "categories", nullable = false)
+    private String categories;
+	
 	@CreatedDate
     @Column(name = "createdAt", updatable = false)
     private LocalDateTime createdAt;
-
+	
     @LastModifiedDate
     @Column(name = "onUpdate")
     private LocalDateTime onUpdate;

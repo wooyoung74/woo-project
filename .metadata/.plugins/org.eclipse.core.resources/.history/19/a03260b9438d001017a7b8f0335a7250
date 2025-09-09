@@ -1,0 +1,44 @@
+package com.woo.app.domain.board.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.woo.app.domain.board.dto.PostDto;
+import com.woo.app.domain.board.dto.PostDtoInterface;
+import com.woo.app.domain.board.entity.PostEntity;
+public interface PostRepository extends JpaRepository<PostEntity, Long> {
+	
+	Optional<PostEntity> findByAuthor(String author); //작성자 조회
+	
+	@Query(value = "SELECT \r\n"
+			+ "b.id, \r\n"
+			+ "b.title, \r\n"
+			+ "b.content, \r\n"
+			+ "b.author, \r\n"
+			+ "DATE_FORMAT(b.createdAt, '%Y-%m-%d %H:%i:%s') AS createdAt,\r\n"
+			+ "b.categories,\r\n"
+			+ "c.category_name AS categoryname\r\n"
+			+ "FROM board_posts b\r\n"
+			+ "INNER JOIN categories c\r\n"
+			+ "ON b.categories = c.category_key\r\n"
+			+ "ORDER BY b.createdAt DESC", nativeQuery = true)
+    List<PostDto> findAllPostsRaw();
+	
+	@Query(value = "SELECT \r\n"
+			+ "b.id, \r\n"
+			+ "b.title, \r\n"
+			+ "b.content, \r\n"
+			+ "b.author, \r\n"
+			+ "DATE_FORMAT(b.createdAt, '%Y-%m-%d') AS createdAt,\r\n"
+			+ "b.categories,\r\n"
+			+ "c.category_name AS categoryname\r\n"
+			+ "FROM board_posts b\r\n"
+			+ "INNER JOIN categories c\r\n"
+			+ "ON b.categories = c.category_key\r\n"
+			+ "WHERE b.id=:id", nativeQuery = true)
+	PostDtoInterface findOnePostsRaw(@Param("id") Long id); 
+}

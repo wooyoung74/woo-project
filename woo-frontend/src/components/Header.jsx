@@ -1,29 +1,49 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { fetchWithAccess } from "../util/fetchUtil";
-import { useNavigate } from "react-router-dom";
-import { useSelector, useDispatch } from 'react-redux';
-import { clearUserInfo, setUserInfo } from '../store/userSlice'; 
-import { Button, Typography, Box } from '@mui/material';
+import { useNavigate, useLocation, Link } from "react-router-dom";  // Link 추가
+import { useSelector, useDispatch } from "react-redux";
+import { clearUserInfo, setUserInfo } from "../store/userSlice";
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Button,
+  Box,
+  useMediaQuery,
+  useTheme,
+  BottomNavigation,
+  BottomNavigationAction,
+  Paper,
+} from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import MovieIcon from "@mui/icons-material/Movie";
+import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
+import MusicNoteIcon from "@mui/icons-material/MusicNote";
+import AllInclusiveIcon from "@mui/icons-material/AllInclusive";
 
 const BACKEND_API_BASE_URL = import.meta.env.VITE_BACKEND_API_BASE_URL;
 
-const Header = () => {
+const Header = ({ navValue, setNavValue }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
-  const { isAuthenticated } = useSelector((state) => state.user); // userSet 제거
-  const [error, setError] = useState('');
+  const { isAuthenticated } = useSelector((state) => state.user);
+  const [error, setError] = useState("");
 
-  // sessionStorage에서 유저 이름 가져오기
-  const userName = sessionStorage.getItem('userName');
+  const userName = sessionStorage.getItem("userName");
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
   useEffect(() => {
     const userInfo = async () => {
       try {
-        const res = await fetchWithAccess('main', `${BACKEND_API_BASE_URL}/user`, {
-          method: 'GET',
-          credentials: 'include',
+        const res = await fetchWithAccess("main", `${BACKEND_API_BASE_URL}/user`, {
+          method: "GET",
+          credentials: "include",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
         });
 
@@ -42,31 +62,84 @@ const Header = () => {
   const handleLogout = () => {
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
-    sessionStorage.removeItem("userName"); // 로그아웃 시 유저 이름도 제거
+    sessionStorage.removeItem("userName");
     dispatch(clearUserInfo());
     navigate("/login");
   };
 
-  return (
-    <Box
-      display="flex"
-      justifyContent="flex-end"
-      alignItems="center"
-      padding={2}
-      bgcolor="#f5f5f5"
-      borderBottom="1px solid #ddd"
-    >
-      {/* 유저 이름 표시 (sessionStorage 기반) */}
-      {isAuthenticated && userName && (
-        <Typography variant="body1" sx={{ marginRight: 2 }}>
-          {userName} 님
-        </Typography>
-      )}
+  const handleNavChange = (event, newValue) => {
+    setNavValue(newValue);
+    const indexToPath = ["/board/c1", "/board/c2", "/board/c3", "/board/c4"];
+    navigate(indexToPath[newValue]);
+  };
 
-      <Button variant="outlined" color="error" size="small" onClick={handleLogout}>
-        로그아웃
-      </Button>
-    </Box>
+  return (
+    <>
+      <AppBar position="static" color="default" elevation={1}>
+        <Toolbar
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            padding: isMobile ? "4px 12px" : "8px 24px",
+            minHeight: "48px", // 높이 줄이기
+          }}
+        >
+          <Typography
+            variant={isMobile ? "h6" : "h5"}
+            sx={{
+              fontWeight: "bold",
+              color: "#1976d2",
+              cursor: "pointer",
+              fontFamily: "'Noto Sans KR', serif",
+              letterSpacing: "0.05em",
+            }}
+            onClick={() => {
+              navigate("/main");
+              setNavValue(null); // 로고 클릭 시도 선택 해제
+            }}
+          >
+            Our Story
+          </Typography>
+
+          <Box display="flex" alignItems="center" gap={isMobile ? 1 : 2}>
+            {isAuthenticated && userName && (
+              <Box display="flex" alignItems="center" gap={1}>
+                <AccountCircleIcon fontSize="small" color="action" />
+                {!isMobile && (
+                  <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                    {userName} 님
+                  </Typography>
+                )}
+              </Box>
+            )}
+
+            <Button
+              variant={isMobile ? "text" : "outlined"}
+              color="error"
+              size="small"
+              startIcon={!isMobile && <LogoutIcon />}
+              onClick={handleLogout}
+              sx={{
+                fontSize: isMobile ? "0.75rem" : "0.85rem",
+                minWidth: isMobile ? "auto" : "80px",
+                padding: isMobile ? "6px 8px" : "6px 16px",
+              }}
+            >
+              {isMobile ? <LogoutIcon fontSize="small" /> : "로그아웃"}
+            </Button>
+          </Box>
+        </Toolbar>
+      </AppBar>
+
+      <Paper elevation={2}>
+        <BottomNavigation value={navValue} onChange={handleNavChange} showLabels>
+          <BottomNavigationAction label="모든" icon={<AllInclusiveIcon />} />
+          <BottomNavigationAction label="영화" icon={<MovieIcon />} />
+          <BottomNavigationAction label="게임" icon={<SportsEsportsIcon />} />
+          <BottomNavigationAction label="음악" icon={<MusicNoteIcon />} />
+        </BottomNavigation>
+      </Paper>
+    </>
   );
 };
 

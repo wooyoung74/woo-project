@@ -5,10 +5,12 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.woo.app.domain.board.dto.CategoryView;
 import com.woo.app.domain.board.dto.PostDto;
 import com.woo.app.domain.board.dto.PostDtoInterface;
 import com.woo.app.domain.board.dto.PostReqeustDTO;
 import com.woo.app.domain.board.entity.PostEntity;
+import com.woo.app.domain.board.repository.CategoryRepository;
 import com.woo.app.domain.board.repository.PostRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -18,7 +20,9 @@ import lombok.RequiredArgsConstructor;
 public class PostService {
 
 	private final PostRepository postRepository;
-
+	
+	private final CategoryRepository categoryRepository;
+	
 	//게시판 등록
 	@Transactional
 	public Long savePost(PostReqeustDTO boardPostDTO) {
@@ -26,15 +30,23 @@ public class PostService {
                 .title(boardPostDTO.getTitle())
                 .content(boardPostDTO.getContent())
                 .author(boardPostDTO.getAuthor())
+                .categories(boardPostDTO.getCategories())
                 .build();
 		return postRepository.save(entity).getId();
 	}
 	
 	//게시판 전체 조회
 	@Transactional(readOnly = true) 
-	public List<PostDto> postFindAll(){
-		return postRepository.findAllPostsRaw();
+	public List<PostDto> postFindAll(String categories){
+		return postRepository.findAllPostsRaw(categories);
 	}
+	
+	//메인 전체 조회
+	@Transactional(readOnly = true) 
+	public List<PostDto> postFindMainAll(){
+		return postRepository.findMainPostsRaw();
+	}
+		
 	
 	//게시판 수정하기
 	@Transactional
@@ -66,7 +78,9 @@ public class PostService {
 	        projection.getTitle(),
 	        projection.getContent(),
 	        projection.getAuthor(),
-	        projection.getCreatedAt()
+	        projection.getCreatedAt(),
+	        projection.getCategories(),
+	        projection.getCategoryname()
 	    );
 	} 
 	
@@ -79,4 +93,8 @@ public class PostService {
         postRepository.deleteById(id);
     }
 	
+	@Transactional(readOnly = true) 
+	public List<CategoryView> getAllCategories() {
+        return categoryRepository.findAllCategories();
+    }
 }

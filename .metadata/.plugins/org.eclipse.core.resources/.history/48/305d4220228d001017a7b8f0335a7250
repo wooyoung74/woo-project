@@ -1,0 +1,6 @@
+package com.woo.app.domain.board.dto;
+
+public interface CategoryView {
+    String getCategoryKey();
+    String getCategoryName();
+}

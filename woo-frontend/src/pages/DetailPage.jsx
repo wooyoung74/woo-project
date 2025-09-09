@@ -12,7 +12,9 @@ import {
   DialogTitle,
   DialogContent,
   DialogContentText,
-  DialogActions
+  DialogActions,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 
 const BACKEND_API_BASE_URL = import.meta.env.VITE_BACKEND_API_BASE_URL;
@@ -26,6 +28,9 @@ const DetailPage = () => {
   const [error, setError] = useState('');
   const [openDialog, setOpenDialog] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -60,7 +65,7 @@ const DetailPage = () => {
         },
       });
       if (!res.ok) throw new Error('삭제 실패');
-      navigate('/board');
+      navigate('/board/'+post.categories);
     } catch {
       setDeleteError('삭제 중 오류가 발생했습니다.');
     } finally {
@@ -95,59 +100,128 @@ const DetailPage = () => {
 
   return (
     <>
-      <Paper elevation={3} sx={{ p: 4, maxWidth: 800, margin: '40px auto' }}>
-        <Typography variant="h4" gutterBottom>{post.title}</Typography>
-        <Box display="flex" justifyContent="space-between" mb={2}>
-          <Typography variant="subtitle1" color="text.secondary">작성자: {post.author}</Typography>
-          <Typography variant="subtitle1" color="text.secondary">작성일: {post.createdAt}</Typography>
-        </Box>
-        <Divider sx={{ my: 2 }} />
-        <Typography
-        variant="body1"
+      <Box
         sx={{
-            minHeight: '200px',
-            '& img': {
-            maxWidth: '100%',
-            height: 'auto',
-            display: 'block',
-            margin: '10px 0'
-            }
+          px: isMobile ? 2 : 4,
+          py: isMobile ? 3 : 5,
+          maxWidth: '100%',
+          overflowX: 'hidden',
         }}
-        dangerouslySetInnerHTML={{ __html: post.content }}
-        />
-        <Box mt={4} display="flex" justifyContent="flex-end" gap={2}>
-          <Button variant="outlined" color="primary" onClick={() => navigate(`/board`)}>
-            게시글로 가기
-          </Button>
-          <Button variant="outlined" color="primary" onClick={() => navigate(`/modifypage/${id}`)}>
-            수정
-          </Button>
-          <Button variant="outlined" color="error" onClick={() => setOpenDialog(true)}>
-            삭제
-          </Button>
-        </Box>
-        {deleteError && (
-          <Box mt={2}>
-            <Alert severity="error">{deleteError}</Alert>
+      >
+        <Paper
+          elevation={3}
+          sx={{
+            p: isMobile ? 2 : 4,
+            maxWidth: '100%',
+            width: '100%',
+            boxSizing: 'border-box',
+          }}
+        >
+          {/* 제목 + 카테고리 */}
+          <Box
+            display="flex"
+            flexDirection={isMobile ? 'column' : 'row'}
+            justifyContent="space-between"
+            alignItems={isMobile ? 'flex-start' : 'center'}
+            mb={2}
+          >
+            <Typography variant={isMobile ? 'h5' : 'h4'} fontWeight="bold">
+              {post.title}
+            </Typography>
+            <Typography variant="subtitle2" color="text.secondary">
+              카테고리 : {post.categoryname}
+            </Typography>
           </Box>
-        )}
-      </Paper>
 
-      {/* 삭제 확인 다이얼로그 */}
+          {/* 작성자 + 날짜 */}
+          <Box
+            display="flex"
+            flexDirection={isMobile ? 'column' : 'row'}
+            justifyContent="space-between"
+            mb={2}
+          >
+            <Typography variant="subtitle1" color="text.secondary">
+              작성자: {post.author}
+            </Typography>
+            <Typography variant="subtitle1" color="text.secondary">
+              작성일: {post.createdAt}
+            </Typography>
+          </Box>
+
+          <Divider sx={{ my: 2 }} />
+
+          {/* 본문 */}
+          <Typography
+            variant="body1"
+            sx={{
+              minHeight: '150px',
+              wordBreak: 'break-word',
+              '& img': {
+                maxWidth: '100%',
+                height: 'auto',
+                display: 'block',
+                margin: '10px 0',
+              },
+            }}
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
+
+          {/* 버튼 */}
+          <Box
+            mt={4}
+            display="flex"
+            flexDirection={isMobile ? 'column' : 'row'}
+            justifyContent={isMobile ? 'center' : 'flex-end'}
+            alignItems="center"
+            gap={isMobile ? 1.5 : 2}
+          >
+            <Button
+              variant="outlined"
+              color="primary"
+              fullWidth={isMobile}
+              onClick={() => navigate(`/board/`+post.categories)}
+            >
+              게시글로 가기
+            </Button>
+            <Button
+              variant="outlined"
+              color="primary"
+              fullWidth={isMobile}
+              onClick={() => navigate(`/modifypage/${id}`)}
+            >
+              수정
+            </Button>
+            <Button
+              variant="outlined"
+              color="error"
+              fullWidth={isMobile}
+              onClick={() => setOpenDialog(true)}
+            >
+              삭제
+            </Button>
+          </Box>
+
+          {deleteError && (
+            <Box mt={2}>
+              <Alert severity="error">{deleteError}</Alert>
+            </Box>
+          )}
+        </Paper>
+      </Box>
+
+      {/* 삭제 다이얼로그 */}
       <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
         <DialogTitle>삭제할까요?</DialogTitle>
         <DialogContent>
-            <DialogContentText>
+          <DialogContentText>
             정말 이 게시글을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.
-            </DialogContentText>
+          </DialogContentText>
         </DialogContent>
-        <DialogActions disableSpacing sx={{ justifyContent: 'space-between', gap: 1 }}>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-            <Button onClick={() => setOpenDialog(false)}>취소</Button>
-            <Button color="error" onClick={handleDelete}>삭제</Button>
-            </Box>
+        <DialogActions>
+          <Button onClick={() => setOpenDialog(false)}>취소</Button>
+          <Button color="error" onClick={handleDelete}>삭제</Button>
         </DialogActions>
-        </Dialog>
+      </Dialog>
     </>
   );
 };

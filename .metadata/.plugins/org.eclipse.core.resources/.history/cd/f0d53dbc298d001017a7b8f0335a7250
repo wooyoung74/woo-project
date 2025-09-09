@@ -1,0 +1,5 @@
+package com.woo.app.domain.board.entity;
+
+public class CategoryEntity {
+
+}

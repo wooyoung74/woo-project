@@ -7,5 +7,7 @@ public interface PostDtoInterface {
     String getContent();
     String getAuthor();
     String getCreatedAt(); // DATE_FORMAT 결과를 String으로 받기
+    String getCategories();
+    String getCategoryname();
     
 }
